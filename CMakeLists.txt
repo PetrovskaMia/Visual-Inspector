@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.25)
+project(VisualInspector VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+option(INSPECTOR_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+
+add_library(inspector_options INTERFACE)
+target_compile_options(inspector_options INTERFACE -Wall -Wextra -Wpedantic)
+if(INSPECTOR_SANITIZE)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick Concurrent Test)
+qt_standard_project_setup()
+include(CTest)
+
+add_subdirectory(core)
+add_subdirectory(ui)
+add_subdirectory(app)
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()

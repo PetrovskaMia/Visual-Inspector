@@ -1,0 +1,2 @@
+qt_add_executable(visual-inspector main.cpp)
+target_link_libraries(visual-inspector PRIVATE inspector_ui inspector_uiplugin inspector_options)

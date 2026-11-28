@@ -1,0 +1,11 @@
+function(inspector_test name)
+  qt_add_executable(${name} ${name}.cpp)
+  target_link_libraries(${name} PRIVATE Qt6::Test inspector_options ${ARGN})
+  add_test(NAME ${name} COMMAND ${name})
+  set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 60)
+endfunction()
+
+inspector_test(tst_netpbm inspector_core)
+inspector_test(tst_document inspector_ui)
+inspector_test(tst_window inspector_ui inspector_uiplugin)
+inspector_test(tst_defects inspector_core)
