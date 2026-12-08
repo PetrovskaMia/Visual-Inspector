@@ -3,6 +3,7 @@
 #include <QElapsedTimer>
 #include <QFileInfo>
 #include <QtConcurrent>
+#include <QFutureWatcher>
 
 void ImageDocument::open(const QUrl &url)
 {
@@ -18,12 +19,21 @@ void ImageDocument::open(const QUrl &url)
     }
 
     using Timed = std::pair<LoadResult, double>;
-    QtConcurrent::run([path = url.toLocalFile()]() -> Timed {
+
+    QFuture<Timed> future = QtConcurrent::run([path = url.toLocalFile()]() -> Timed {
         QElapsedTimer timer;
         timer.start();
         LoadResult result = loadImageFile(path);
         return {std::move(result), double(timer.nsecsElapsed()) / 1e6};
-    }).then(this, [this, request](const Timed &timed) { finish(request, timed.first, timed.second); });
+    });
+
+    auto *watcher = new QFutureWatcher<Timed>(this);
+    connect(watcher, &QFutureWatcher<Timed>::finished, this, [this, request, watcher]() {
+        const Timed timed = watcher->result();
+        finish(request, timed.first, timed.second);
+        watcher->deleteLater();
+    });
+    watcher->setFuture(future);
 }
 
 void ImageDocument::finish(quint64 request, const LoadResult &result, double milliseconds)
